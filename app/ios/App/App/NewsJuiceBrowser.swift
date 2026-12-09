@@ -1572,7 +1572,13 @@ final class Narrator: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelega
                            name: AVAudioSession.interruptionNotification, object: nil)
         center.addObserver(self, selector: #selector(routeChanged(_:)),
                            name: AVAudioSession.routeChangeNotification, object: nil)
+        // No background audio mode (App Review 2.5.4): Listen pauses when the app leaves
+        // the screen, and Play picks it up again on return.
+        center.addObserver(self, selector: #selector(leftForeground),
+                           name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
+
+    @objc private func leftForeground() { pause() }
 
     func start(_ parts: [Part], title: String, site: String) {
         self.parts = parts
